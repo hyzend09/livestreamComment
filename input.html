@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Nhập Comment</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #111;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.box {
+  background: #222;
+  padding: 20px;
+  border-radius: 12px;
+  width: 300px;
+}
+
+input {
+  width: 93.5%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-bottom: 10px;
+}
+.name{
+  width: 93.5%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-bottom: 10px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  background: #ff4d4d;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h3>Nhập comment</h3>
+  <input id = "name" placeholder="Nhập tên..."/>
+  <input id="input" placeholder="Nhập nội dung..." />
+  <button onclick="send()">Gửi</button>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyB8TG7eh_3YnahZeSNnlY3-hiBwriwOEOk",
+  authDomain: "comment-40ff0.firebaseapp.com",
+  databaseURL: "https://comment-40ff0-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "comment-40ff0",
+  storageBucket: "comment-40ff0.firebasestorage.app",
+  messagingSenderId: "259138502463",
+  appId: "1:259138502463:web:09fe4aaee8bca685b69d8a",
+  measurementId: "G-N6HBE9EN69"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+function send() {
+  const text = document.getElementById("input").value.trim();
+  const name = document.getElementById("name").value.trim();
+
+  if (name === "" || text === "") return;
+
+  db.ref("comments").push({
+    name: name,
+    text: text,
+    time: Date.now()
+  });
+
+  document.getElementById("input").value = "";
+}
+</script>
+
+</body>
+</html>

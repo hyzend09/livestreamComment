@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+body {
+  background: transparent;
+  font-family: Arial;
+}
+
+/* Khung chat */
+#chat-wrapper {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  width: 300px;
+  height: 400px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* Danh sách */
+#chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  scroll-behavior: smooth; /* 🔥 mượt ở đây */
+}
+
+/* comment */
+.msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: rgba(0,0,0,0.6);
+  padding: 8px;
+  border-radius: 12px;
+  color: white;
+}
+
+/* avatar */
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-size: cover;
+  flex-shrink: 0;
+}
+
+/* nội dung */
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+.username {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffd700;
+}
+
+.text {
+  font-size: 14px;
+}
+
+#hearts {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 100px;
+  height: 400px;
+  pointer-events: none;
+}
+
+.heart {
+  position: absolute;
+  bottom: 0;
+  font-size: 20px;
+  animation: floatUp 2s linear forwards;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-300px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+
+#viewer-box {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(0,0,0,0.6);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+#join-alert {
+  position: fixed;
+  top: 60px;
+  right: 20px;
+  color: #00ffcc;
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="chat-wrapper">
+  <div id="chat"></div>
+</div>
+<div id="hearts"></div>
+
+<div id="viewer-box">
+  👁 <span id="viewer-count">120</span>
+</div>
+
+<div id="join-alert"></div>
+
+<script>
+const users = [
+  { name: "Lan Anh", avatar: "https://i.pravatar.cc/40?img=1" },
+  { name: "Minh Tú", avatar: "https://i.pravatar.cc/40?img=2" },
+  { name: "Hoàng Nam", avatar: "https://i.pravatar.cc/40?img=3" },
+  { name: "Trúc Linh", avatar: "https://i.pravatar.cc/40?img=4" }
+];
+
+const messages = [
+  "Chốt đơn ạ 🔥",
+  "Giá bao nhiêu vậy shop?",
+  "Còn hàng không?",
+  "Cho em 2 cái 😍",
+  "Tim nè ❤️❤️❤️",
+  "Ship nhanh không shop?",
+  "Có size M không?"
+];
+
+function addComment() {
+  const chat = document.getElementById("chat");
+
+  const user = users[Math.floor(Math.random() * users.length)];
+  const message = messages[Math.floor(Math.random() * messages.length)];
+
+  const div = document.createElement("div");
+  div.className = "msg";
+
+  div.innerHTML = `
+    <div class="avatar" style="background-image: url('${user.avatar}')"></div>
+    <div class="content">
+      <div class="username">${user.name}</div>
+      <div class="text">${message}</div>
+    </div>
+  `;
+
+  chat.appendChild(div);
+  createHeart();
+
+  chat.scrollTop = chat.scrollHeight;
+
+  if (chat.children.length > 6) {
+    chat.removeChild(chat.firstChild);
+  }
+}
+
+function createHeart() {
+  const hearts = document.getElementById("hearts");
+
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "❤️";
+
+  // random vị trí ngang
+  heart.style.left = Math.random() * 60 + "px";
+
+  hearts.appendChild(heart);
+
+  // xóa sau khi bay xong
+  setTimeout(() => {
+    heart.remove();
+  }, 2000);
+}
+
+
+let viewerCount = 120;
+
+function increaseViewer() {
+  const viewerText = document.getElementById("viewer-count");
+  const joinAlert = document.getElementById("join-alert");
+
+  const increase = Math.floor(Math.random() * 3) + 1; // +1 đến +3
+  viewerCount += increase;
+
+  viewerText.innerText = viewerCount;
+
+  // Hiện thông báo
+//   joinAlert.innerText = `+${increase} người vừa tham gia`;
+//   joinAlert.style.opacity = 1;
+
+  setTimeout(() => {
+    joinAlert.style.opacity = 0;
+  }, 1500);
+}
+
+// mỗi 3–5 giây tăng viewer
+setInterval(increaseViewer, 2000);
+
+// mỗi 1.2s có comment mới
+setInterval(addComment, 700);
+</script>
+
+</body>
+</html>

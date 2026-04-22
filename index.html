@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Livestream Chat</title>
+
+<style>
+body {
+  margin: 0;
+  background: transparent;
+  font-family: Arial;
+  color: white;
+}
+
+/* CHAT */
+#chat-wrapper {
+  position: fixed;
+  bottom: 80px;
+  left: 20px;
+  width: 320px;
+  height: 400px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+#chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+
+.msg {
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(6px);
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-size: cover;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+.username {
+  font-size: 12px;
+  color: #ffd700;
+  font-weight: bold;
+}
+
+.text {
+  font-size: 14px;
+}
+
+/* HIGHLIGHT */
+.highlight {
+  background: linear-gradient(45deg, #ff4d4d, #ff9900);
+  box-shadow: 0 0 10px rgba(255,100,0,0.8);
+}
+
+/* HEART */
+#hearts {
+  position: fixed;
+  bottom: 50px;
+  right: 30px;
+  width: 100px;
+  height: 400px;
+  pointer-events: none;
+}
+
+.heart {
+  position: absolute;
+  bottom: 0;
+  font-size: 20px;
+  animation: floatUp 2s linear forwards;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-300px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* VIEWER */
+#viewer-box {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(0,0,0,0.6);
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+</style>
+
+</head>
+
+<body>
+<a href="input.html" target="_blank">Comment here</a>
+
+<div id="viewer-box">👁 <span id="viewer-count">120</span></div>
+
+<div id="chat-wrapper">
+  <div id="chat"></div>
+</div>
+
+<div id="hearts"></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+
+
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB8TG7eh_3YnahZeSNnlY3-hiBwriwOEOk",
+  authDomain: "comment-40ff0.firebaseapp.com",
+  databaseURL: "https://comment-40ff0-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "comment-40ff0",
+  storageBucket: "comment-40ff0.firebasestorage.app",
+  messagingSenderId: "259138502463",
+  appId: "1:259138502463:web:09fe4aaee8bca685b69d8a",
+  measurementId: "G-N6HBE9EN69"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* USER FAKE */
+const users = [
+  { name: "Lan Anh", avatar: "https://i.pravatar.cc/40?img=1" },
+  { name: "Minh Tú", avatar: "https://i.pravatar.cc/40?img=2" },
+  { name: "Hoàng Nam", avatar: "https://i.pravatar.cc/40?img=3" }
+];
+
+/* REALTIME */
+db.ref("comments").limitToLast(8).on("child_added", (snapshot) => {
+  const data = snapshot.val();
+  showComment(data.name, data.text, false);
+});
+
+/* ADD COMMENT */
+function showComment(username, message, isFake = false) {
+  const chat = document.getElementById("chat");
+
+  const div = document.createElement("div");
+  div.className = "msg";
+
+  // highlight
+  const keywords = ["chốt", "mua", "2 cái"];
+  if (message.toLowerCase().includes("chốt") ||
+      message.toLowerCase().includes("mua") ||
+      message.toLowerCase().includes("2 cái")) {
+    div.classList.add("highlight");
+  }
+
+  if (isFake) {
+    div.style.opacity = "0.7";
+  }
+
+  div.innerHTML = `
+    <div class="avatar" style="background-image:url('https://i.pravatar.cc/40?u=${username}')"></div>
+    <div class="content">
+      <div class="username">${username}</div>
+      <div class="text">${message}</div>
+    </div>
+  `;
+
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+
+  if (chat.children.length > 6) {
+    chat.removeChild(chat.firstChild);
+  }
+
+  for (let i = 0; i < 2; i++) {
+    setTimeout(createHeart, i * 120);
+  }
+}
+
+/* HEART */
+function createHeart() {
+  const hearts = document.getElementById("hearts");
+
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerText = "❤️";
+
+  // random vị trí ngang
+  heart.style.left = Math.random() * 60 + "px";
+
+  hearts.appendChild(heart);
+
+  // xóa sau khi bay xong
+  setTimeout(() => {
+    heart.remove();
+  }, 2000);
+}
+
+/* VIEWER */
+let viewer = 120;
+setInterval(() => {
+  viewer += Math.floor(Math.random() * 3) + 1;
+  document.getElementById("viewer-count").innerText = viewer;
+}, 3000);
+
+// ❤️ auto heart flow
+setInterval(() => {
+  createHeart();
+}, 300);
+
+const fakeMessages = [
+  "Chốt đơn nha 🔥",
+  "Shop ơi còn không?",
+  "Cho em 1 cái",
+  "Ship nhanh không?",
+  "Mua 2 cái giảm không?",
+  "Đẹp quá 😍",
+  "Có màu đen không?"
+];
+
+function autoFakeComment() {
+  const delay = 1200 + Math.random() * 2000;
+
+  const msg = fakeMessages[Math.floor(Math.random() * fakeMessages.length)];
+
+ const fakeUser = users[Math.floor(Math.random() * users.length)];
+showComment(fakeUser.name, msg, true); // FAKE
+
+  setTimeout(autoFakeComment, delay);
+}
+
+autoFakeComment();
+
+
+</script>
+
+</body>
+</html>
